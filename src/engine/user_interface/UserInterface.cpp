@@ -307,7 +307,7 @@ void nothing::UserInterface::Update(double deltaTime)
 	if (ctx_->inputManager->IsActionTriggered(GameAction::OpenDevConsole)) { showDevConsole = true; }
 	ShowDevConsole(ImGui::GetIO().DisplaySize);
 	//ImGui::ShowDemoWindow();
-
+	
 
 	ImGui::Render();
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -668,13 +668,14 @@ void nothing::UserInterface::UpdateGameContext()
 
 		ImGui::Separator();
 		ImGui::PushItemWidth(100.0f);
-		ImGui::DragFloat("gExposure",       &uiDbgVals.gExposure,       0.01f,  0.01f,   1000.0f);
-		ImGui::DragFloat("gLightPosX",      &uiDbgVals.gLightPosX,      0.1f,  -1000.0f, 1000.0f);
-		ImGui::DragFloat("gLightPosY",      &uiDbgVals.gLightPosY,      0.1f,  -1000.0f, 1000.0f);
-		ImGui::DragFloat("gLightPosZ",      &uiDbgVals.gLightPosZ,      0.1f,  -1000.0f, 1000.0f);
-		ImGui::DragFloat("gDepthNear",      &uiDbgVals.gDepthNear,      0.01f, -1000.0f, 1000.0f);
-		ImGui::DragFloat("gDepthFar",       &uiDbgVals.gDepthFar,       0.01f, -1000.0f, 1000.0f);
-		ImGui::DragFloat("gDepthDimension", &uiDbgVals.gDepthDimension, 0.01f, -1000.0f, 1000.0f);
+		ImGui::DragFloat("gExposure",                     &uiDbgVals.gExposure,                     0.01f,  0.01f,   1000.0f);
+		ImGui::DragFloat("gChromaticAberrationIntensity", &uiDbgVals.gChromaticAberrationIntensity, 0.01f,  0.0f,    1000.0f);
+		ImGui::DragFloat("gLightPosX",                    &uiDbgVals.gLightPosX,                    0.1f,  -1000.0f, 1000.0f);
+		ImGui::DragFloat("gLightPosY",                    &uiDbgVals.gLightPosY,                    0.1f,  -1000.0f, 1000.0f);
+		ImGui::DragFloat("gLightPosZ",                    &uiDbgVals.gLightPosZ,                    0.1f,  -1000.0f, 1000.0f);
+		ImGui::DragFloat("gDepthNear",                    &uiDbgVals.gDepthNear,                    0.01f, -1000.0f, 1000.0f);
+		ImGui::DragFloat("gDepthFar",                     &uiDbgVals.gDepthFar,                     0.01f, -1000.0f, 1000.0f);
+		ImGui::DragFloat("gDepthDimension",               &uiDbgVals.gDepthDimension,               0.01f, -1000.0f, 1000.0f);
 		ImGui::PopItemWidth();
 		ImGui::End();
 		ImGui::PopFont();
@@ -688,7 +689,34 @@ void nothing::UserInterface::UpdateGameContext()
 		ImGui::SetNextWindowPos(ImVec2(30, 400), ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowSize(ImVec2(640, 640), ImGuiCond_FirstUseEver);
 		ImGui::Begin("Render texture viewer", &showRenderTexView);
-		ImGui::Image(ctx_->renderManager->GetRenderTexture(NOTHING_RENDER_TEX_TYPE_DEPTH), ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
+
+
+		static bool view = false;
+
+
+		if (ImGui::Button("Toggle")) { view = !view; }
+
+
+		ImGui::BeginChild("RenderView");
+
+
+		if (!view)
+		{
+
+			ImGui::Image(ctx_->renderManager->GetRenderTexture(NOTHING_RENDER_TEX_TYPE_DEPTH), ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
+
+		}
+		else
+		{
+
+			ImGui::Image(ctx_->renderManager->GetRenderTexture(NOTHING_RENDER_TEX_TYPE_COLOR), ImGui::GetContentRegionAvail(), ImVec2(0, 1), ImVec2(1, 0));
+
+		}
+
+
+		ImGui::EndChild();
+
+
 		ImGui::End();
 
 	}

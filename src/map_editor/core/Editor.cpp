@@ -1,0 +1,254 @@
+#include "Editor.h"
+#include <glad/glad.h>
+#include <filesystem>
+#include "../IMGUI_Docking/imgui.h"
+#include "../IMGUI_Docking/imgui_impl_sdl3.h"
+#include "../IMGUI_Docking/imgui_impl_opengl3.h"
+
+
+// =================================================
+
+
+bool nothing_editor::Editor::Init()
+{
+
+    if (!SDL_Init(SDL_INIT_VIDEO))
+    {
+
+        SDL_Log("SDL3 init err.: %s", SDL_GetError());
+        return false;
+
+    }
+
+
+    window_ = SDL_CreateWindow("Nothing Editor", 1240, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+
+
+    if (window_ == NULL)
+    {
+
+        SDL_Log("Window creation err.: %s", SDL_GetError());
+        SDL_Quit();
+        return false;
+
+    }
+
+
+    glContext_ = SDL_GL_CreateContext(window_);
+    SDL_GL_MakeCurrent(window_, glContext_);
+
+
+    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress))
+    {
+
+        SDL_Log("Failed to initialize GLAD");
+        return false;
+
+    }
+    else
+    {
+
+        SDL_Log("GLAD initialized successfully");
+
+    }
+
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui_ImplSDL3_InitForOpenGL(window_, glContext_);
+    ImGui_ImplOpenGL3_Init();
+
+
+#pragma region CONFIG IMGUI
+
+
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    ImGui::GetIO().IniFilename = "editor.ini";
+
+
+    ImGuiStyle& s = ImGui::GetStyle();
+
+
+    // Stessi colori del gioco...
+    s.Colors[ImGuiCol_WindowBg] = ImVec4(0.15f, 0.15f, 0.15f, 1.0f);
+    s.Colors[ImGuiCol_TitleBg] = ImVec4(0.10f, 0.10f, 0.10f, 1.0f);
+    s.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.20f, 0.20f, 0.20f, 1.0f);
+
+
+    s.Colors[ImGuiCol_Button] = ImVec4(0.05f, 0.05f, 0.05f, 1.0f);
+    s.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.537f, 0.537f, 0.537f, 0.800f);
+    s.Colors[ImGuiCol_ButtonActive] = ImVec4(0.567f, 0.567f, 0.567f, 1.0f);
+
+
+    s.Colors[ImGuiCol_Header] = ImVec4(0.572f, 0.572f, 0.572f, 0.310f);
+    s.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.537f, 0.537f, 0.537f, 0.800f);
+    s.Colors[ImGuiCol_HeaderActive] = ImVec4(0.567f, 0.567f, 0.567f, 1.0f);
+
+
+    s.Colors[ImGuiCol_ResizeGrip] = ImVec4(0.05f, 0.05f, 0.05f, 1.0f);
+    s.Colors[ImGuiCol_ResizeGripHovered] = ImVec4(0.537f, 0.537f, 0.537f, 0.800f);
+    s.Colors[ImGuiCol_ResizeGripActive] = ImVec4(0.567f, 0.567f, 0.567f, 1.0f);
+
+
+    s.Colors[ImGuiCol_FrameBg] = ImVec4(0.320f, 0.320f, 0.320f, 0.540f);
+    s.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.458f, 0.458f, 0.458f, 0.786f);
+    s.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.692f, 0.692f, 0.692f, 0.682f);
+
+
+    s.Colors[ImGuiCol_CheckMark] = ImVec4(0.537f, 0.537f, 0.537f, 0.800f);
+    s.Colors[ImGuiCol_SliderGrab] = ImVec4(0.537f, 0.537f, 0.537f, 0.800f);
+    s.Colors[ImGuiCol_SliderGrabActive] = ImVec4(0.567f, 0.567f, 0.567f, 1.0f);
+
+
+    s.Colors[ImGuiCol_Tab] = ImVec4(0.320f, 0.320f, 0.320f, 0.540f);
+    s.Colors[ImGuiCol_TabHovered] = ImVec4(0.458f, 0.458f, 0.458f, 0.786f);
+    s.Colors[ImGuiCol_TabSelected] = ImVec4(0.692f, 0.692f, 0.692f, 0.682f);
+    s.Colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.196f, 0.196f, 0.196f, 1.0f);
+
+#pragma endregion
+
+
+    hierarchy_.objectsVecPtr = &currentSceneObjects;
+
+
+    nothing_editor::EditorObject example;
+    example.ID = 230258582580U;
+    example.name = "Testing...";
+    example.position = glm::vec3(8.0f, 32.0f, 5.0f);
+    example.rotation = glm::vec3(90.0f, 180.0f, 0.0f);
+    example.properties.emplace_back("GarbageValue", "20", nothing_editor::EditorObjPropType::Int32);
+
+
+    currentSceneObjects.emplace_back(example);
+
+
+    return true;
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::Editor::Run()
+{
+
+    while (running_)
+    {
+
+        SDL_Event event;
+
+
+        while (SDL_PollEvent(&event))
+        {
+
+            ImGui_ImplSDL3_ProcessEvent(&event);
+
+
+            if (event.type == SDL_EVENT_QUIT)
+            {
+
+                running_ = false;
+
+            }
+
+        }
+
+
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+
+
+        ImGui::DockSpaceOverViewport();
+
+
+        UpdateMainMenuBar();
+
+
+        viewport3D_.Update();
+        hierarchy_.Update();
+
+
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+
+        SDL_GL_SwapWindow(window_);
+
+    }
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::Editor::Shutdown()
+{
+
+    SDL_Log("Quitting...");
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
+
+
+    SDL_GL_DestroyContext(glContext_);
+    SDL_DestroyWindow(window_);
+    SDL_Quit();
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::Editor::UpdateMainMenuBar()
+{
+
+    if (ImGui::BeginMainMenuBar())
+    {
+
+        if (ImGui::BeginMenu("File"))
+        {
+
+            if (ImGui::MenuItem("New", "Ctrl+N")) { /* ... */ }
+            if (ImGui::MenuItem("Open", "Ctrl+O")) { /* ... */ }
+
+
+            ImGui::Separator();
+
+
+            if (ImGui::MenuItem("Exit")) { running_ = false; }
+
+
+            ImGui::EndMenu();
+
+        }
+
+
+        if (ImGui::BeginMenu("Windows"))
+        {
+
+
+            ImGui::MenuItem("Viewport3D", nullptr, &viewport3D_.enabled);
+            ImGui::MenuItem("Scene Hierarchy", nullptr, &hierarchy_.enabled);
+
+
+            ImGui::EndMenu();
+
+        }
+
+
+        ImGui::EndMainMenuBar();
+
+    }
+
+}
+
+
+// =================================================

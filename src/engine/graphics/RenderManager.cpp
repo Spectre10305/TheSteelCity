@@ -149,9 +149,9 @@ void nothing::RenderManager::Update(double deltaTime)
 	depthShader_->SetUniform("lightSpaceMatrix", lightSpaceMatrix);
 
 
-	glCullFace(GL_FRONT);
+	//glCullFace(GL_FRONT);
 	RenderScene(depthShader_);
-	glCullFace(GL_BACK);
+	//glCullFace(GL_BACK);
 
 
 	testShadowPassFB.EndRender();
@@ -216,6 +216,7 @@ void nothing::RenderManager::Update(double deltaTime)
 
 	screenShader_->Use();
 	screenShader_->SetUniform("exposure", uiDbgVals.gExposure);
+	screenShader_->SetUniform("chromaticAberrationIntensitiy", uiDbgVals.gChromaticAberrationIntensity);
 	RenderScreenQuad(testPostProcessFB.GetGeneratedTextureID());
 
 }

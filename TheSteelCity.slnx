@@ -6,6 +6,7 @@
     <File Path="naming_convention.txt" />
   </Folder>
   <Project Path="src/engine/engine.vcxproj" Id="ede834dd-b061-4773-8f39-8cdef5627e6d" />
+  <Project Path="src/map_editor/map_editor.vcxproj" Id="4c5d9e8b-33dc-4be9-8479-812dc610b172" />
   <Project Path="src/tsc/tsc.vcxproj" Id="4d5d9b31-b477-4c71-b747-a407a79f4d2f">
     <BuildDependency Project="src/engine/engine.vcxproj" />
   </Project>

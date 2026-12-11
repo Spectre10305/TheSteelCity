@@ -21,13 +21,14 @@ namespace nothing
 
 
 			// RenderManager
-			float gExposure       = 1.0f;
-			float gLightPosX      = -2.0f;
-			float gLightPosY      = 4.0f;
-			float gLightPosZ      = -1.0f;
-			float gDepthNear      = 0.1f;
-			float gDepthFar       = 7.5f;
-			float gDepthDimension = 10.0f;
+			float gExposure                     =  1.430f;
+			float gChromaticAberrationIntensity =  0.0f;
+			float gLightPosX                    = -2.0f;
+			float gLightPosY                    =  4.0f;
+			float gLightPosZ                    = -1.0f;
+			float gDepthNear                    = -1.4f;
+			float gDepthFar                     =  15.0f;
+			float gDepthDimension               =  10.0f;
 
 		};
 

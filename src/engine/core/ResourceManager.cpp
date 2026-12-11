@@ -87,18 +87,18 @@ bool nothing::ResourceManager::CreateTexture(const std::string& filePath)
 		{
 
 		case 3:
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, res.width, res.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB, res.width, res.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 			break;
 
 
 		case 4:
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, res.width, res.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB_ALPHA, res.width, res.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
 			break;
 
 
 		default:
 			// Fallback a RGB
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, res.width, res.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB, res.width, res.height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 			break;
 
 		}

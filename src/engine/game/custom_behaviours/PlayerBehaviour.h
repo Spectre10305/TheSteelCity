@@ -46,20 +46,19 @@ namespace nothing
 			auto& camera = GetComponent<Camera>();
 
 
-			// Posiziona la telecamera in alto e direziona la visione verso il giocatore
-			// con un piccolo offset in Y di -0.5 (in realtà dovrebbe essere +0.5 ma non so perchè...)
-			camera.position = transform.position + glm::vec3(0.0f, -0.5f, 0.0f) + cameraOffset;
+			camera.position = transform.position + cameraOffset;
+			glm::vec3 lookPoint = transform.position + glm::vec3(0.0f, 0.85f, 0.0f);
 
 
-			glm::vec3 dir = glm::normalize(transform.position - camera.position);
+			glm::vec3 dir = glm::normalize(lookPoint - camera.position);
 			camera.rotation = dir;
 			//camera.rotation = glm::vec3(0.408248f, -0.816497f, -0.408248f);
 
 
 			auto& UIDgbVals = GetContextComponent<UIDebugValues>();
 			UIDgbVals.playerWalkSpeed = walkSpeed;
-			UIDgbVals.playerRunSpeed = runSpeed;
-			UIDgbVals.playerHealth = health;
+			UIDgbVals.playerRunSpeed  = runSpeed;
+			UIDgbVals.playerHealth    = health;
 
 		}
 
