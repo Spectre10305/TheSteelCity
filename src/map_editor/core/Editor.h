@@ -1,12 +1,11 @@
 #pragma once
 #include <SDL3/SDL.h>
-#include <string>
-#include <vector>
 
 
 #include "../windows/Viewport3DWindow.h"
 #include "../windows/SceneHierarchy.h"
-#include "EditorObject.h"
+#include "../windows/MapToolsWindow.h"
+#include "EditorContext.h"
 
 
 namespace nothing_editor
@@ -31,9 +30,10 @@ namespace nothing_editor
 
 		Viewport3DWindow viewport3D_;
 		SceneHierarchy   hierarchy_;
+		MapToolsWindow   mapTools_;
 
 
-		std::vector<EditorObject> currentSceneObjects;
+		EditorContext ctx_;
 
 
 		void UpdateMainMenuBar();

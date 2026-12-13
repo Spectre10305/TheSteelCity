@@ -1,6 +1,5 @@
 #pragma once
-#include "../core/EditorObject.h"
-#include <vector>
+#include "../core/EditorContext.h"
 
 
 namespace nothing_editor
@@ -13,8 +12,8 @@ namespace nothing_editor
 
 		void Update();
 
-		bool                       enabled       = true;
-		std::vector<EditorObject>* objectsVecPtr = nullptr;
+		bool           enabled = true;
+		EditorContext* ctx_    = nullptr;
 
 	};
 

@@ -21,7 +21,7 @@ bool nothing_editor::Editor::Init()
     }
 
 
-    window_ = SDL_CreateWindow("Nothing Editor", 1240, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+    window_ = SDL_CreateWindow("Nothing Editor", 1440, 900, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
 
 
     if (window_ == NULL)
@@ -63,6 +63,7 @@ bool nothing_editor::Editor::Init()
 
 
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
     ImGui::GetIO().IniFilename = "editor.ini";
 
 
@@ -108,18 +109,11 @@ bool nothing_editor::Editor::Init()
 #pragma endregion
 
 
-    hierarchy_.objectsVecPtr = &currentSceneObjects;
+    hierarchy_.ctx_ = &ctx_;
+    mapTools_.ctx_  = &ctx_;
 
 
-    nothing_editor::EditorObject example;
-    example.ID = 230258582580U;
-    example.name = "Testing...";
-    example.position = glm::vec3(8.0f, 32.0f, 5.0f);
-    example.rotation = glm::vec3(90.0f, 180.0f, 0.0f);
-    example.properties.emplace_back("GarbageValue", "20", nothing_editor::EditorObjPropType::Int32);
-
-
-    currentSceneObjects.emplace_back(example);
+    viewport3D_.Init(); // Costruisce il framebuffer e gli shaders
 
 
     return true;
@@ -170,12 +164,25 @@ void nothing_editor::Editor::Run()
         UpdateMainMenuBar();
 
 
-        viewport3D_.Update();
+        mapTools_.Update();
         hierarchy_.Update();
+        viewport3D_.Update();
 
 
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+
+        if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        {
+
+            SDL_Window* backup_current_window = SDL_GL_GetCurrentWindow();
+            SDL_GLContext backup_current_context = SDL_GL_GetCurrentContext();
+            ImGui::UpdatePlatformWindows();
+            ImGui::RenderPlatformWindowsDefault();
+            SDL_GL_MakeCurrent(backup_current_window, backup_current_context);
+
+        }
 
 
         SDL_GL_SwapWindow(window_);

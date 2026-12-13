@@ -165,11 +165,13 @@
     <ClCompile Include="IMGUI_Docking\imgui_tables.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_widgets.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="windows\MapToolsWindow.cpp" />
     <ClCompile Include="windows\SceneHierarchy.cpp" />
     <ClCompile Include="windows\Viewport3DWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\Editor.h" />
+    <ClInclude Include="core\EditorContext.h" />
     <ClInclude Include="core\EditorObject.h" />
     <ClInclude Include="IMGUI_Docking\imconfig.h" />
     <ClInclude Include="IMGUI_Docking\imgui.h" />
@@ -180,6 +182,7 @@
     <ClInclude Include="IMGUI_Docking\imstb_rectpack.h" />
     <ClInclude Include="IMGUI_Docking\imstb_textedit.h" />
     <ClInclude Include="IMGUI_Docking\imstb_truetype.h" />
+    <ClInclude Include="windows\MapToolsWindow.h" />
     <ClInclude Include="windows\SceneHierarchy.h" />
     <ClInclude Include="windows\Viewport3DWindow.h" />
   </ItemGroup>

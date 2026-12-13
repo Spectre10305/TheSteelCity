@@ -51,6 +51,9 @@
     <ClCompile Include="windows\SceneHierarchy.cpp">
       <Filter>File di origine</Filter>
     </ClCompile>
+    <ClCompile Include="windows\MapToolsWindow.cpp">
+      <Filter>File di origine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IMGUI_Docking\imconfig.h">
@@ -90,6 +93,12 @@
       <Filter>File di intestazione</Filter>
     </ClInclude>
     <ClInclude Include="core\EditorObject.h">
+      <Filter>File di intestazione</Filter>
+    </ClInclude>
+    <ClInclude Include="windows\MapToolsWindow.h">
+      <Filter>File di intestazione</Filter>
+    </ClInclude>
+    <ClInclude Include="core\EditorContext.h">
       <Filter>File di intestazione</Filter>
     </ClInclude>
   </ItemGroup>
