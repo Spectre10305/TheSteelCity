@@ -2,10 +2,9 @@
 #include <glm/glm.hpp>
 #include <cstdint>
 #include <string>
-#include <sstream>
 #include <vector>
-#include <unordered_map>
 #include <variant>
+#include "WorldModel.h"
 
 
 namespace nothing_editor
@@ -16,8 +15,8 @@ namespace nothing_editor
 
 	using EditorObjectProperty = std::variant<
 
-		uint32_t,
-		uint64_t,
+		int32_t,
+		int64_t,
 		float_t,
 		double_t,
 		bool,
@@ -31,13 +30,15 @@ namespace nothing_editor
 
 	public:
 
-		uint64_t    ID       = 0;
-		std::string name     = "";
-		glm::vec3   position = glm::vec3(0.0f);
-		glm::vec3   rotation = glm::vec3(0.0f);
+		uint64_t    ID          = 0;
+		std::string name        = "";
+		glm::vec3   position    = glm::vec3(0.0f);
+		glm::vec3   rotation    = glm::vec3(0.0f);
+		glm::mat4   modelMatrix = glm::mat4(1.0f); // NON MODIFICARE se non è in codice di rendering
+		WorldModel  worldModel  {};
 
 
-		std::unordered_map<std::string, EditorObjectProperty> properties {};
+		std::vector<std::pair<std::string, EditorObjectProperty>> properties {};
 
 	};
 

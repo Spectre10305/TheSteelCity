@@ -1,5 +1,6 @@
 #pragma once
 #include "../core/EditorContext.h"
+#include "ObjectPropertiesWindow.h"
 
 
 namespace nothing_editor
@@ -14,6 +15,9 @@ namespace nothing_editor
 
 		bool           enabled = true;
 		EditorContext* ctx_    = nullptr;
+
+
+		ObjectPropertiesWindow objProps;
 
 	};
 

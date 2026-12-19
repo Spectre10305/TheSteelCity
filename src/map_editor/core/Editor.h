@@ -26,17 +26,19 @@ namespace nothing_editor
 		SDL_Window*   window_    = nullptr;
 		SDL_GLContext glContext_ = nullptr;
 		bool          running_   = true;
+		const bool*   keys = nullptr;
 
 
-		Viewport3DWindow viewport3D_;
-		SceneHierarchy   hierarchy_;
-		MapToolsWindow   mapTools_;
+		Viewport3DWindow       viewport3D_;
+		SceneHierarchy         hierarchy_;
+		MapToolsWindow         mapTools_;
 
 
 		EditorContext ctx_;
 
 
 		void UpdateMainMenuBar();
+		void HandleKeyPress(SDL_Event& evt);
 
 	};
 

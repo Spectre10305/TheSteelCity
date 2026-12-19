@@ -156,35 +156,56 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="core\Editor.cpp" />
+    <ClCompile Include="core\impl_stb_image.cpp" />
     <ClCompile Include="glad.c" />
+    <ClCompile Include="IMGUI_Docking\GraphEditor.cpp" />
+    <ClCompile Include="IMGUI_Docking\ImCurveEdit.cpp" />
+    <ClCompile Include="IMGUI_Docking\ImGradient.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui.cpp" />
+    <ClCompile Include="IMGUI_Docking\ImGuizmo.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_demo.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_draw.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_impl_opengl3.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_impl_sdl3.cpp" />
+    <ClCompile Include="IMGUI_Docking\imgui_stdlib.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_tables.cpp" />
     <ClCompile Include="IMGUI_Docking\imgui_widgets.cpp" />
+    <ClCompile Include="IMGUI_Docking\ImSequencer.cpp" />
+    <ClCompile Include="IMGUI_Docking\ImVectorEditor.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="windows\ObjectPropertiesWindow.cpp" />
     <ClCompile Include="windows\MapToolsWindow.cpp" />
     <ClCompile Include="windows\SceneHierarchy.cpp" />
     <ClCompile Include="windows\Viewport3DWindow.cpp" />
+    <ClCompile Include="core\WorldModel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\Editor.h" />
     <ClInclude Include="core\EditorContext.h" />
     <ClInclude Include="core\EditorObject.h" />
+    <ClInclude Include="IMGUI_Docking\GraphEditor.h" />
     <ClInclude Include="IMGUI_Docking\imconfig.h" />
+    <ClInclude Include="IMGUI_Docking\ImCurveEdit.h" />
+    <ClInclude Include="IMGUI_Docking\ImGradient.h" />
     <ClInclude Include="IMGUI_Docking\imgui.h" />
+    <ClInclude Include="IMGUI_Docking\ImGuizmo.h" />
     <ClInclude Include="IMGUI_Docking\imgui_impl_opengl3.h" />
     <ClInclude Include="IMGUI_Docking\imgui_impl_opengl3_loader.h" />
     <ClInclude Include="IMGUI_Docking\imgui_impl_sdl3.h" />
     <ClInclude Include="IMGUI_Docking\imgui_internal.h" />
+    <ClInclude Include="IMGUI_Docking\imgui_stdlib.h" />
+    <ClInclude Include="IMGUI_Docking\ImLightRig.h" />
+    <ClInclude Include="IMGUI_Docking\ImSequencer.h" />
     <ClInclude Include="IMGUI_Docking\imstb_rectpack.h" />
     <ClInclude Include="IMGUI_Docking\imstb_textedit.h" />
     <ClInclude Include="IMGUI_Docking\imstb_truetype.h" />
+    <ClInclude Include="IMGUI_Docking\ImVectorEditor.h" />
+    <ClInclude Include="IMGUI_Docking\ImZoomSlider.h" />
+    <ClInclude Include="windows\ObjectPropertiesWindow.h" />
     <ClInclude Include="windows\MapToolsWindow.h" />
     <ClInclude Include="windows\SceneHierarchy.h" />
     <ClInclude Include="windows\Viewport3DWindow.h" />
+    <ClInclude Include="core\WorldModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

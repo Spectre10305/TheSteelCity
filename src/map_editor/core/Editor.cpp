@@ -4,6 +4,7 @@
 #include "../IMGUI_Docking/imgui.h"
 #include "../IMGUI_Docking/imgui_impl_sdl3.h"
 #include "../IMGUI_Docking/imgui_impl_opengl3.h"
+#include "../IMGUI_Docking/ImGuizmo.h"
 
 
 // =================================================
@@ -21,7 +22,7 @@ bool nothing_editor::Editor::Init()
     }
 
 
-    window_ = SDL_CreateWindow("Nothing Editor", 1440, 900, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+    window_ = SDL_CreateWindow("Nothing Editor", ctx_.wWidth, ctx_.wHeight, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
 
 
     if (window_ == NULL)
@@ -66,7 +67,7 @@ bool nothing_editor::Editor::Init()
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
     ImGui::GetIO().IniFilename = "editor.ini";
 
-
+    
     ImGuiStyle& s = ImGui::GetStyle();
 
 
@@ -109,11 +110,16 @@ bool nothing_editor::Editor::Init()
 #pragma endregion
 
 
-    hierarchy_.ctx_ = &ctx_;
-    mapTools_.ctx_  = &ctx_;
+    hierarchy_.ctx_  = &ctx_;
+    mapTools_.ctx_   = &ctx_;
+    viewport3D_.ctx_ = &ctx_;
+    hierarchy_.objProps.ctx_ = &ctx_;
 
 
     viewport3D_.Init(); // Costruisce il framebuffer e gli shaders
+
+
+    keys = SDL_GetKeyboardState(nullptr);
 
 
     return true;
@@ -139,23 +145,31 @@ void nothing_editor::Editor::Run()
             ImGui_ImplSDL3_ProcessEvent(&event);
 
 
-            if (event.type == SDL_EVENT_QUIT)
+            switch (event.type)
             {
 
+            case SDL_EVENT_QUIT:
                 running_ = false;
+                break;
 
             }
 
         }
 
 
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        // Per evtare di rifare la tiritera dell'engine,
+        // controlliamo i tasti premuti con SDL_GetKeyboardState (in Editor.Init())
+        // e aggiorniamo ad ogni frame
+        HandleKeyPress(event);
+
+
+        viewport3D_.Update3D();
 
 
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
+        ImGuizmo::BeginFrame();
 
 
         ImGui::DockSpaceOverViewport();
@@ -183,7 +197,7 @@ void nothing_editor::Editor::Run()
             SDL_GL_MakeCurrent(backup_current_window, backup_current_context);
 
         }
-
+        
 
         SDL_GL_SwapWindow(window_);
 
@@ -254,6 +268,35 @@ void nothing_editor::Editor::UpdateMainMenuBar()
         ImGui::EndMainMenuBar();
 
     }
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::Editor::HandleKeyPress(SDL_Event& evt)
+{
+
+    // Reimposta tutte le azioni dei tasti 
+    ctx_.moveCamForward  = false;
+    ctx_.moveCamBackward = false;
+    ctx_.moveCamLeft     = false;
+    ctx_.moveCamRight    = false;
+    ctx_.rotateCamUp     = false;
+    ctx_.rotateCamDown   = false;
+    ctx_.rotateCamLeft   = false;
+    ctx_.rotateCamRight  = false;
+
+
+    if (keys[SDL_SCANCODE_W])     { ctx_.moveCamForward  = true; }
+    if (keys[SDL_SCANCODE_S])     { ctx_.moveCamBackward = true; }
+    if (keys[SDL_SCANCODE_A])     { ctx_.moveCamLeft     = true; }
+    if (keys[SDL_SCANCODE_D])     { ctx_.moveCamRight    = true; }
+    if (keys[SDL_SCANCODE_UP])    { ctx_.rotateCamUp     = true; }
+    if (keys[SDL_SCANCODE_DOWN])  { ctx_.rotateCamDown   = true; }
+    if (keys[SDL_SCANCODE_LEFT])  { ctx_.rotateCamLeft   = true; }
+    if (keys[SDL_SCANCODE_RIGHT]) { ctx_.rotateCamRight  = true; }
 
 }
 

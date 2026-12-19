@@ -1,5 +1,6 @@
 #include "Viewport3DWindow.h"
 #include "../IMGUI_Docking/imgui.h"
+#include "../IMGUI_Docking/ImGuizmo.h"
 #include <glad/glad.h>
 #include <stdio.h>
 #include <algorithm> // std::min
@@ -46,41 +47,28 @@ void nothing_editor::Viewport3DWindow::Init()
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
-    float quadVertices[] =
-    {
-
-        -0.5f, -0.5f, 0.0f,
-         0.0f,  0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f
-
-    };
-
-
-    glGenVertexArrays(1, &quadVAO);
-    glGenBuffers(1, &quadVBO);
-    glBindVertexArray(quadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-
-
     const char* vertexShaderSource = "#version 460 core\n"
         "layout (location = 0) in vec3 aPos;\n"
+        "layout (location = 1) in vec2 aTexCoord;\n"
+        "out vec2 TexCoord;\n"
         "uniform mat4 model;\n"
+        "uniform mat4 view;\n"
+        "uniform mat4 proj;\n"
         "void main()\n"
         "{\n"
-        "   gl_Position = model * vec4(aPos, 1.0);\n"
+        "   TexCoord = aTexCoord;\n"
+        "   gl_Position = proj * view * model * vec4(aPos, 1.0);\n"
         "}\0";
 
 
     const char* fragmentShaderSource = "#version 460 core\n"
+        "in vec2 TexCoord;\n"
         "out vec4 FragColor;\n"
+        "uniform sampler2D tex;\n"
         "void main()\n"
         "{\n"
-        "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+        "   FragColor = texture(tex, TexCoord);\n"
         "}\n\0";
-
 
 
     unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -95,8 +83,10 @@ void nothing_editor::Viewport3DWindow::Init()
 
     if (!success)
     {
+
         glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
         printf("ERROR::SHADER::VERTEX::COMPILATION_FAILED\n");
+
     }
 
 
@@ -138,6 +128,73 @@ void nothing_editor::Viewport3DWindow::Init()
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
 
+
+    glUniform1i(glGetUniformLocation(shaderProgram, "tex"), 0);
+
+
+    glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
+
+
+    //testWm = nothing_editor::MakeCubeWorldModel("D:\\TheSteelCity\\assets\\game\\textures\\nothing_logo.png", 2.0f, 2.0f, 2.0f, true);
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::Viewport3DWindow::Update3D()
+{
+
+    glEnable(GL_DEPTH_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+
+
+    glViewport(0, 0, static_cast<int>(framebufferWidth), static_cast<int>(framebufferHeight));
+
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+    glUseProgram(shaderProgram);
+
+
+
+    view = glm::mat4(1.0);
+    proj = glm::mat4(1.0);
+
+
+    view = glm::lookAt(camPosition, camPosition + camRotation, camUp);
+    proj = glm::perspective(glm::radians(camFOV), winSz.x / winSz.y, camNear, camFar);
+
+    
+    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "view"),  1, GL_FALSE, glm::value_ptr(view));
+    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "proj"),  1, GL_FALSE, glm::value_ptr(proj));
+
+
+    for (auto& obj : ctx_->currentSceneObjects)
+    {
+
+
+        obj.modelMatrix = glm::mat4(1.0);
+
+
+        obj.modelMatrix = glm::translate(obj.modelMatrix, obj.position);
+        obj.modelMatrix *= glm::mat4_cast(glm::quat(glm::radians(obj.rotation)));
+        obj.modelMatrix = glm::scale(obj.modelMatrix, glm::vec3(1.0f));
+
+
+        glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(obj.modelMatrix));
+        nothing_editor::DrawWorldModel(obj.worldModel);
+
+    }
+
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_DEPTH_TEST);
+
 }
 
 
@@ -149,61 +206,164 @@ void nothing_editor::Viewport3DWindow::Update()
 
 	if (enabled)
 	{
+
+        static ImGuizmo::OPERATION currentOperation = ImGuizmo::TRANSLATE;
+        static ImGuizmo::MODE      currentMode = ImGuizmo::WORLD;
+
+
+        ImGui::Begin("Viewport 3D", &enabled, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoBringToFrontOnFocus);
+
+
+        if (ImGui::BeginMenuBar())
+        {
+
+            if (ImGui::BeginMenu("Operation"))
+            {
+
+                if (ImGui::MenuItem("Translate")) { currentOperation = ImGuizmo::TRANSLATE; };
+                if (ImGui::MenuItem("Rotate"))    { currentOperation = ImGuizmo::ROTATE; };
+                if (ImGui::MenuItem("Scale"))     { currentOperation = ImGuizmo::SCALE; };
+                
+
+                ImGui::EndMenu();
+
+            }
+
+
+            ImGui::SetNextItemWidth(50.0f);
+            ImGui::DragFloat("##", &snap, 0.05f, 0.05f, 1.0f);
+
+
+            ImGui::EndMenuBar();
+
+        }
+
+
+        ImVec2 winSz_      = ImGui::GetContentRegionAvail();
+        ImVec2 viewportPos = ImGui::GetCursorScreenPos();
+
+
+        winSz.x = winSz_.x;
+        winSz.y = winSz_.y;
+
+
+        ImGui::Image(textureColorBuffer, winSz_, ImVec2(0, 1), ImVec2(1, 0));
+
+
+        ImGuizmo::SetRect(viewportPos.x, viewportPos.y, winSz.x, winSz.y);
+        ImGuizmo::SetDrawlist();
+
+
+        ImGuizmo::DrawGrid(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 200.0f);
+        ImGuizmo::DrawAxes(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 1);
         
-        ImGui::Begin("Viewport 3D", &enabled, ImGuiWindowFlags_NoCollapse);
+
+        if (ctx_->selectedObjectIndex != -1)
+        {
+
+            auto& currentObj = ctx_->currentSceneObjects.at(ctx_->selectedObjectIndex);
+            float snapVal[3] = { snap, snap, snap };
 
 
-        //glEnable(GL_DEPTH_TEST);
-        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+            if (ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(proj), currentOperation, currentMode, glm::value_ptr(currentObj.modelMatrix), (float*)0, snapVal))
+            {
+
+                glm::vec3 newPos = glm::vec3(0.0f);
+                glm::quat newRot = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+                glm::vec3 newSca = glm::vec3(0.0f);
 
 
-        glViewport(0, 0, static_cast<int>(framebufferWidth), static_cast<int>(framebufferHeight));
+                glm::vec3 rot = glm::vec3(0.0f);
+                ImGuizmo::DecomposeMatrixToComponents(glm::value_ptr(currentObj.modelMatrix), glm::value_ptr(newPos), glm::value_ptr(rot), glm::value_ptr(newSca));
 
 
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+                newRot = glm::quat(glm::radians(rot));
 
 
-        glm::mat4 model = glm::mat4(1.0);
+                currentObj.position = newPos;
+                currentObj.rotation = glm::degrees(glm::eulerAngles(newRot));
+                //objSca = newSca;
+
+            }
+
+        }
 
 
-        static float ang = 0.0f;
-        static double y = 0.0;
+        if (ImGui::IsWindowFocused())
+        {
+
+#pragma region MOVIMENTO TELECAMERA
 
 
-        ang += 1.0f;
-        y = 0.2 * sin(2.0 * 3.141 * 0.15 * ang * 0.005 + 0);
+            if (ctx_->moveCamForward)
+            {
+
+                camPosition += camSpeed * camRotation;
+
+            }
 
 
-        model = glm::translate(glm::vec3(0.0, static_cast<float>(y), 0.0));
-        //model = glm::rotate(model, glm::radians(ang), glm::vec3(0.0f, 0.0f, 1.0f));
+            if (ctx_->moveCamBackward)
+            {
+
+                camPosition -= camSpeed * camRotation;
+
+            }
 
 
-        glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+            if (ctx_->moveCamLeft)
+            {
+
+                camPosition += camSpeed * -glm::normalize(glm::cross(camRotation, camUp));
+
+            }
 
 
-        glUseProgram(shaderProgram);
-        glBindVertexArray(quadVAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+            if (ctx_->moveCamRight)
+            {
+
+                camPosition += camSpeed * glm::normalize(glm::cross(camRotation, camUp));
+
+            }
 
 
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        //glDisable(GL_DEPTH_TEST);
+            if (ctx_->rotateCamUp)
+            {
+
+                camRotation = glm::rotate(camRotation, glm::radians(camSens), glm::normalize(glm::cross(camRotation, camUp)));
+
+            }
 
 
-        ImVec2 winSz = ImGui::GetContentRegionAvail();
+            if (ctx_->rotateCamDown)
+            {
+
+                camRotation = glm::rotate(camRotation, glm::radians(-camSens), glm::normalize(glm::cross(camRotation, camUp)));
+
+            }
 
 
-        float scaleFac = std::min(winSz.x / framebufferWidth, winSz.y / framebufferHeight);
+            if (ctx_->rotateCamLeft)
+            {
+
+                camRotation = glm::rotate(camRotation, glm::radians(camSens), camUp);
+
+            }
 
 
-        ImVec2 imageSize(framebufferWidth * scaleFac, framebufferHeight * scaleFac);
-        ImVec2 offset((winSz.x - imageSize.x) * 0.5f, (winSz.y - imageSize.y) * 0.5f);
-        ImVec2 cursorPos = ImGui::GetCursorPos();
+            if (ctx_->rotateCamRight)
+            {
+
+                camRotation = glm::rotate(camRotation, glm::radians(-camSens), camUp);
+
+            }
 
 
+#pragma endregion
+
+        }
         
-        ImGui::Image(textureColorBuffer, winSz, ImVec2(0, 1), ImVec2(1, 0));
+
 		ImGui::End();
 
 	}
