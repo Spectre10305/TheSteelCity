@@ -11,7 +11,7 @@ namespace nothing_editor
 	{
 
 		// Dim. finestra principale
-		int wWidth = 1440;
+		int wWidth = 1740;
 		int wHeight = 900;
 
 

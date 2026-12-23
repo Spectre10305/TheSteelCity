@@ -2,6 +2,7 @@
 #include "../IMGUI_Docking/imgui.h"
 #include "../IMGUI_Docking/imgui_stdlib.h"
 #include <glm/gtc/type_ptr.hpp>
+#include <algorithm>
 
 
 // =================================================
@@ -103,6 +104,37 @@ void nothing_editor::ObjectPropertiesWindow::Update(uint64_t selectedObjIndex)
 
 			}
 
+
+			if (ImGui::Button("Update world model"))
+			{
+
+				if (current.type == EditorObjectType::Block3D)
+				{
+
+					float       width       = current.GetProperty<float>("Width").value();
+					float       height      = current.GetProperty<float>("Height").value();
+					float       depth       = current.GetProperty<float>("Depth").value();
+					std::string textureName = current.GetProperty<std::string>("TextureName").value();
+
+					/*
+					for (auto& [pName, pVal] : current.properties)
+					{
+
+						if (pName == "Width")       { width       = std::get<float>(pVal);       }
+						if (pName == "Height")      { height      = std::get<float>(pVal);       }
+						if (pName == "Depth")       { depth       = std::get<float>(pVal);       }
+						if (pName == "TextureName") { textureName = std::get<std::string>(pVal); }
+
+					}
+					*/
+					
+
+					nothing_editor::UpdateCubeWorldModel(current.worldModel, textureName, width, height, depth, false);
+
+				}
+
+			}
+
 		}
 		else
 		{
@@ -111,6 +143,7 @@ void nothing_editor::ObjectPropertiesWindow::Update(uint64_t selectedObjIndex)
 
 		}
 
+		
 
 		ImGui::End();
 

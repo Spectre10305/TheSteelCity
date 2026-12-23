@@ -42,10 +42,10 @@ void nothing_editor::MapToolsWindow::CreateNewCube()
     cube.properties =
     {
 
-        { "Width",       1.0f                   },
-        { "Height",      1.0f                   },
-        { "Depth",       1.0f                   },
-        { "TextureName", "tex_nothing_logo.png" }
+        { "Width",       1.0f               },
+        { "Height",      1.0f               },
+        { "Depth",       1.0f               },
+        { "TextureName", "nothing_logo.png" }
 
     };
 

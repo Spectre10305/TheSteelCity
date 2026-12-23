@@ -22,6 +22,7 @@ namespace nothing_editor
 
 
 	WorldModel MakeCubeWorldModel(const std::string& texteureName, float width, float height, float depth, bool isDoubleTiled);
+	void       UpdateCubeWorldModel(const WorldModel& wm, const std::string& textureName, float width, float height, float depth, bool isDoubleTiled);
 	void       DeleteWorldModel(const WorldModel& wm);
 	void       DrawWorldModel(const WorldModel& model);
 

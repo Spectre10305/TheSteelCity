@@ -88,9 +88,9 @@ nothing_editor::WorldModel nothing_editor::MakeCubeWorldModel(const std::string&
 	glGenBuffers(1, &res.EBO);
 	glBindVertexArray(res.VAO);
 	glBindBuffer(GL_ARRAY_BUFFER, res.VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, res.EBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_DYNAMIC_DRAW);
 
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
@@ -163,6 +163,87 @@ nothing_editor::WorldModel nothing_editor::MakeCubeWorldModel(const std::string&
 
 
     return res;
+
+}
+
+
+// =================================================
+
+
+void nothing_editor::UpdateCubeWorldModel(const WorldModel& wm, const std::string& textureName, float width, float height, float depth, bool isDoubleTiled)
+{
+
+	float W = width;
+	float H = height;
+	float D = depth;
+
+
+	float tileScale = isDoubleTiled ? 0.5f : 1.0f;
+
+
+	float vertices[] =
+	{
+
+		// Stesso dell'engine...
+		// FRONT (+Z)
+		0.0f, 0.0f, D,     0.0f * tileScale, 0.0f * tileScale,
+		W,    0.0f, D,     W * tileScale, 0.0f * tileScale,
+		W,    H,    D,     W * tileScale, H * tileScale,
+		0.0f, H,    D,     0.0f * tileScale, H * tileScale,
+
+
+		// BACK (-Z)
+		W,    0.0f, 0.0f,  0.0f * tileScale, 0.0f * tileScale,
+		0.0f, 0.0f, 0.0f,  W * tileScale, 0.0f * tileScale,
+		0.0f, H,    0.0f,  W * tileScale, H * tileScale,
+		W,    H,    0.0f,  0.0f * tileScale, H * tileScale,
+
+
+		// LEFT (-X)
+		0.0f, 0.0f, 0.0f,  0.0f * tileScale, 0.0f * tileScale,
+		0.0f, 0.0f, D,     D * tileScale, 0.0f * tileScale,
+		0.0f, H,    D,     D * tileScale, H * tileScale,
+		0.0f, H,    0.0f,  0.0f * tileScale, H * tileScale,
+
+
+		// RIGHT (+X)
+		W,    0.0f, D,     0.0f * tileScale, 0.0f * tileScale,
+		W,    0.0f, 0.0f,  D * tileScale, 0.0f * tileScale,
+		W,    H,    0.0f,  D * tileScale, H * tileScale,
+		W,    H,    D,     0.0f * tileScale, H * tileScale,
+
+
+		// TOP (+Y)
+		0.0f, H,    D,     0.0f * tileScale, 0.0f * tileScale,
+		W,    H,    D,     W * tileScale, 0.0f * tileScale,
+		W,    H,    0.0f,  W * tileScale, D * tileScale,
+		0.0f, H,    0.0f,  0.0f * tileScale, D * tileScale,
+
+
+		// BOTTOM (-Y)
+		0.0f, 0.0f, 0.0f,  0.0f * tileScale, 0.0f * tileScale,
+		W,    0.0f, 0.0f,  W * tileScale, 0.0f * tileScale,
+		W,    0.0f, D,     W * tileScale, D * tileScale,
+		0.0f, 0.0f, D,     0.0f * tileScale, D * tileScale
+
+	};
+
+
+	unsigned int indices[] =
+	{
+
+		0, 1, 2,  2, 3, 0,        // front
+		4, 5, 6,  6, 7, 4,        // back
+		8, 9, 10, 10, 11, 8,      // left
+		12, 13, 14, 14, 15, 12,   // right
+		16, 17, 18, 18, 19, 16,   // top
+		20, 21, 22, 22, 23, 20    // bottom
+
+	};
+
+
+	glBindBuffer(GL_ARRAY_BUFFER, wm.VBO);
+	glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
 
 }
 

@@ -181,9 +181,9 @@ void nothing_editor::Viewport3DWindow::Update3D()
         obj.modelMatrix = glm::mat4(1.0);
 
 
-        obj.modelMatrix = glm::translate(obj.modelMatrix, obj.position);
+        obj.modelMatrix  = glm::translate(obj.modelMatrix, obj.position);
         obj.modelMatrix *= glm::mat4_cast(glm::quat(glm::radians(obj.rotation)));
-        obj.modelMatrix = glm::scale(obj.modelMatrix, glm::vec3(1.0f));
+        //obj.modelMatrix  = glm::scale(obj.modelMatrix, obj.scale);
 
 
         glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(obj.modelMatrix));
@@ -208,7 +208,7 @@ void nothing_editor::Viewport3DWindow::Update()
 	{
 
         static ImGuizmo::OPERATION currentOperation = ImGuizmo::TRANSLATE;
-        static ImGuizmo::MODE      currentMode = ImGuizmo::WORLD;
+        static ImGuizmo::MODE      currentMode      = ImGuizmo::WORLD;
 
 
         ImGui::Begin("Viewport 3D", &enabled, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoBringToFrontOnFocus);
@@ -232,8 +232,18 @@ void nothing_editor::Viewport3DWindow::Update()
 
             ImGui::SetNextItemWidth(50.0f);
             ImGui::DragFloat("##", &snap, 0.05f, 0.05f, 1.0f);
+            if (ImGui::IsItemHovered())
+            {
+
+                ImGui::SetTooltip("Grid snap value");
+
+            }
 
 
+            ImGui::Checkbox("Show grid", &showGrid);
+            ImGui::Checkbox("Show axis", &showAxis);
+
+            
             ImGui::EndMenuBar();
 
         }
@@ -253,9 +263,9 @@ void nothing_editor::Viewport3DWindow::Update()
         ImGuizmo::SetRect(viewportPos.x, viewportPos.y, winSz.x, winSz.y);
         ImGuizmo::SetDrawlist();
 
-
-        ImGuizmo::DrawGrid(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 200.0f);
-        ImGuizmo::DrawAxes(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 1);
+        
+        if (showGrid) { ImGuizmo::DrawGrid(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 200.0f); }
+        if (showAxis) { ImGuizmo::DrawAxes(glm::value_ptr(view), glm::value_ptr(proj), glm::value_ptr(glm::mat4(1.0)), 1); }
         
 
         if (ctx_->selectedObjectIndex != -1)
@@ -265,12 +275,23 @@ void nothing_editor::Viewport3DWindow::Update()
             float snapVal[3] = { snap, snap, snap };
 
 
+            if (currentOperation == ImGuizmo::ROTATE)
+            {
+
+                // Override dello snap per rotazione
+                snapVal[0] = 15.0f;
+                snapVal[1] = 15.0f;
+                snapVal[2] = 15.0f;
+
+            }
+
+
             if (ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(proj), currentOperation, currentMode, glm::value_ptr(currentObj.modelMatrix), (float*)0, snapVal))
             {
 
                 glm::vec3 newPos = glm::vec3(0.0f);
                 glm::quat newRot = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
-                glm::vec3 newSca = glm::vec3(0.0f);
+                glm::vec3 newSca = glm::vec3(1.0f);
 
 
                 glm::vec3 rot = glm::vec3(0.0f);
@@ -282,7 +303,57 @@ void nothing_editor::Viewport3DWindow::Update()
 
                 currentObj.position = newPos;
                 currentObj.rotation = glm::degrees(glm::eulerAngles(newRot));
-                //objSca = newSca;
+
+
+                // Arrotondamento della rotazione per evitare errori della virgola mobile
+                currentObj.rotation.x = round(currentObj.rotation.x);
+                currentObj.rotation.y = round(currentObj.rotation.y);
+                currentObj.rotation.z = round(currentObj.rotation.z);
+                //currentObj.scale = newSca;
+
+
+                ImGuizmo::RecomposeMatrixFromComponents(glm::value_ptr(newPos), glm::value_ptr(rot), glm::value_ptr(newSca), glm::value_ptr(currentObj.modelMatrix));
+
+
+
+                if (currentObj.type == nothing_editor::EditorObjectType::Block3D && currentOperation == ImGuizmo::SCALE)
+                {
+
+                    float lastScaleValX = currentObj.GetProperty<float>("Width").value();
+                    float lastScaleValY = currentObj.GetProperty<float>("Height").value();
+                    float lastScaleValZ = currentObj.GetProperty<float>("Depth").value();
+
+
+                    if (newSca.x > 1.0f)
+                    {
+
+                        lastScaleValX += 1.0f;
+                        currentObj.SetProperty<float>("Width", lastScaleValX);
+
+                    }
+
+
+                    if (newSca.y > 1.0f)
+                    {
+
+                        lastScaleValY += 1.0f;
+                        currentObj.SetProperty<float>("Height", lastScaleValY);
+
+                    }
+
+
+                    if (newSca.z > 1.0f)
+                    {
+
+                        lastScaleValZ += 1.0f;
+                        currentObj.SetProperty<float>("Depth", lastScaleValZ);
+
+                    }
+
+
+                    nothing_editor::UpdateCubeWorldModel(currentObj.worldModel, "dfsf", lastScaleValX, lastScaleValY, lastScaleValZ, false);
+
+                }
 
             }
 

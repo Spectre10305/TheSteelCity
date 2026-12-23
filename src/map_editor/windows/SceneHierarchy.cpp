@@ -21,7 +21,7 @@ void nothing_editor::SceneHierarchy::Update()
 
 
 		ImGui::Text("World Objects");
-
+		
 
 		if (ImGui::BeginListBox("##", ImVec2(winSz.x, winSz.y - 50)))
 		{

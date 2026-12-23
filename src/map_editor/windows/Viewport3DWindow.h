@@ -44,6 +44,10 @@ namespace nothing_editor
 		float     camNear            = 0.1f;
 		float     camFar             = 100.0f;
 
+
+		bool showGrid = true;
+		bool showAxis = true;
+
 	};
 
 }
